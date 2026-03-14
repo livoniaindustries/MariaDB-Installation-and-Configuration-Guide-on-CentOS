@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MariaDB Installation and Configuration Guide (CentOS)</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #24292e;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1, h2, h3 {
+            border-bottom: 1px solid #eaecef;
+            padding-bottom: 0.3em;
+        }
+        h1 {
+            font-size: 2em;
+        }
+        code {
+            font-family: 'SF Mono', Monaco, Consolas, 'Liberation Mono', Courier, monospace;
+            background-color: #f6f8fa;
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+            font-size: 85%;
+        }
+        pre {
+            background-color: #f6f8fa;
+            border-radius: 3px;
+            padding: 16px;
+            overflow: auto;
+            line-height: 1.45;
+        }
+        pre code {
+            background-color: transparent;
+            padding: 0;
+            white-space: pre;
+        }
+        .note {
+            background-color: #fff5b1;
+            border-left: 4px solid #f9c513;
+            padding: 12px;
+            margin: 16px 0;
+            border-radius: 3px;
+        }
+        .warning {
+            background-color: #ffeef0;
+            border-left: 4px solid #d73a49;
+            padding: 12px;
+            margin: 16px 0;
+            border-radius: 3px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 16px 0;
+        }
+        th, td {
+            border: 1px solid #dfe2e5;
+            padding: 6px 13px;
+        }
+        th {
+            background-color: #f6f8fa;
+        }
+        .version-box {
+            background-color: #f1f8ff;
+            border: 1px solid #c8e1ff;
+            border-radius: 4px;
+            padding: 12px;
+            margin: 16px 0;
+        }
+        .repo-file {
+            background-color: #2d2d2d;
+            color: #f8f8f2;
+            padding: 16px;
+            border-radius: 4px;
+            font-family: 'SF Mono', Monaco, Consolas, monospace;
+            margin: 16px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>MariaDB Installation and Configuration Guide on CentOS</h1>
+
+    <div class="version-box">
+        <strong>📌 About MariaDB:</strong> MariaDB is a free database management system (DBMS), a branch from MySQL. 
+        MariaDB is already part of the standard CentOS repository, version 5.5 in CentOS 7 and 10.3 in CentOS 8.
+    </div>
+
+    <h2>Basic Installation (Default Version)</h2>
+    
+    <pre><code># Install packages
+sudo yum install mariadb-server
+
+# Launch MariaDB
+sudo systemctl start mariadb
+sudo systemctl enable mariadb</code></pre>
+
+    <h2>Installing MariaDB 10.3 on CentOS 7</h2>
+    
+    <div class="note">
+        <strong>Note:</strong> Version 5.5 is currently outdated. If you need MariaDB 10.3 on CentOS 7, follow these steps.
+    </div>
+
+    <h3>Step 1: Create Repository File</h3>
+    <p>Create a new file at <code>/etc/yum.repos.d/MariaDB.repo</code> with the following content:</p>
+
+    <div class="repo-file">
+# MariaDB 10.3 CentOS repository list - created 2018-05-25 19:02 UTC<br>
+# http://downloads.mariadb.org/mariadb/repositories/<br>
+<br>
+[mariadb]<br>
+name = MariaDB<br>
+baseurl = http://yum.mariadb.org/10.3/centos7-amd64<br>
+gpgkey = https://yum.mariadb.org/RPM-GPG-KEY-MariaDB<br>
+gpgcheck = 1
+    </div>
+
+    <p>Or create it with a single command:</p>
+    <pre><code>sudo cat > /etc/yum.repos.d/MariaDB.repo << 'EOF'
+# MariaDB 10.3 CentOS repository list
+# http://downloads.mariadb.org/mariadb/repositories/
+[mariadb]
+name = MariaDB
+baseurl = http://yum.mariadb.org/10.3/centos7-amd64
+gpgkey = https://yum.mariadb.org/RPM-GPG-KEY-MariaDB
+gpgcheck = 1
+EOF</code></pre>
+
+    <h3>Step 2: Install MariaDB 10.3</h3>
+    <pre><code>sudo yum install mariadb-server</code></pre>
+
+    <h2>Post-Installation Configuration</h2>
+
+    <h3>Check MariaDB Status</h3>
+    <pre><code>sudo systemctl status mariadb</code></pre>
+
+    <h3>Secure the Installation</h3>
+    <pre><code># Set root password and secure installation
+sudo mysql_secure_installation</code></pre>
+
+    <p>This interactive script will help you to:</p>
+    <ul>
+        <li>Set root password</li>
+        <li>Remove anonymous users</li>
+        <li>Disallow root login remotely</li>
+        <li>Remove test database</li>
+        <li>Reload privilege tables</li>
+    </ul>
+
+    <h2>Basic Database Management</h2>
+
+    <h3>Connect to MariaDB</h3>
+    <pre><code>mysql -u root -p</code></pre>
+
+    <h3>Create a New Database</h3>
+    <pre><code>CREATE DATABASE database_name;</code></pre>
+
+    <h3>Create a New User</h3>
+    <pre><code>CREATE USER 'username'@'localhost' IDENTIFIED BY 'password';</code></pre>
+
+    <h3>Grant Privileges</h3>
+    <pre><code>GRANT ALL ON database_name.* TO 'username'@'localhost';
+FLUSH PRIVILEGES;</code></pre>
+
+    <h2>Complete Example</h2>
+    
+    <pre><code># Connect to MariaDB as root
+mysql -u root -p
+
+# Create a database for your application
+CREATE DATABASE myapp_db;
+
+# Create a user for the application
+CREATE USER 'myapp_user'@'localhost' IDENTIFIED BY 'SecurePassword123!';
+
+# Grant all privileges on the database to the user
+GRANT ALL ON myapp_db.* TO 'myapp_user'@'localhost';
+
+# Apply changes
+FLUSH PRIVILEGES;
+
+# Exit MariaDB
+EXIT;</code></pre>
+
+    <h2>Useful Commands</h2>
+
+    <table>
+        <tr>
+            <th>Command</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>sudo systemctl start mariadb</code></td>
+            <td>Start MariaDB service</td>
+        </tr>
+        <tr>
+            <td><code>sudo systemctl stop mariadb</code></td>
+            <td>Stop MariaDB service</td>
+        </tr>
+        <tr>
+            <td><code>sudo systemctl restart mariadb</code></td>
+            <td>Restart MariaDB service</td>
+        </tr>
+        <tr>
+            <td><code>sudo systemctl enable mariadb</code></td>
+            <td>Enable MariaDB to start on boot</td>
+        </tr>
+        <tr>
+            <td><code>sudo systemctl disable mariadb</code></td>
+            <td>Disable MariaDB from starting on boot</td>
+        </tr>
+        <tr>
+            <td><code>mysql -u root -p</code></td>
+            <td>Connect to MariaDB as root</td>
+        </tr>
+        <tr>
+            <td><code>mysqladmin -u root -p version</code></td>
+            <td>Check MariaDB version</td>
+        </tr>
+        <tr>
+            <td><code>SHOW DATABASES;</code></td>
+            <td>List all databases (in MySQL prompt)</td>
+        </tr>
+        <tr>
+            <td><code>SELECT USER, HOST FROM mysql.user;</code></td>
+            <td>List all users (in MySQL prompt)</td>
+        </tr>
+    </table>
+
+    <h2>Troubleshooting</h2>
+
+    <div class="warning">
+        <strong>Common Issues:</strong>
+        <ul>
+            <li><strong>Can't connect to local MySQL server:</strong> Ensure MariaDB is running: <code>sudo systemctl status mariadb</code></li>
+            <li><strong>Access denied for user:</strong> Check username/password and ensure user has proper host permissions</li>
+            <li><strong>Repository errors:</strong> Verify the repository file syntax and GPG key</li>
+            <li><strong>Port conflicts:</strong> MariaDB default port is 3306, ensure it's not blocked by firewall</li>
+        </ul>
+    </div>
+
+    <h3>Firewall Configuration</h3>
+    <p>If you need to access MariaDB remotely, configure the firewall:</p>
+    <pre><code># Allow MariaDB port (if using firewalld)
+sudo firewall-cmd --permanent --add-service=mysql
+sudo firewall-cmd --reload
+
+# Or allow specific port
+sudo firewall-cmd --permanent --add-port=3306/tcp
+sudo firewall-cmd --reload</code></pre>
+
+    <h2>Uninstalling MariaDB</h2>
+    
+    <pre><code># Stop MariaDB service
+sudo systemctl stop mariadb
+
+# Remove packages
+sudo yum remove mariadb-server mariadb
+
+# Remove data directory (backup first if needed)
+sudo rm -rf /var/lib/mysql
+
+# Remove configuration files
+sudo rm -f /etc/my.cnf /etc/my.cnf.d/*</code></pre>
+
+</body>
+</html>
